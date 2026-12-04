@@ -18,7 +18,7 @@ STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state", "thron
 DAILY_LIMIT = 8500          # 이 로봇이 하루에 쓸 최대치 (전체 10,000 중 픽셀 몫 남김). 주인 1번 바뀔 때 약 100 씀
 COST = {"list": 1, "update": 50}
 MAX_NAME = 20
-EMPTY_TITLE = "이 쇼츠의 주인은 아직 없습니다 👑 첫 댓글 = 주인 #shorts"
+EMPTY_TITLE = "이 쇼츠의 주인은 아직 없습니다 👑 1주 버티면 1만원 #shorts"
 TITLE = "이 쇼츠의 주인은 {name}님 👑 1주 버티면 1만원 #shorts"
 FINAL_TITLE = "이 쇼츠의 영원한 주인은 {name}님입니다 👑 #shorts"
 
@@ -222,9 +222,9 @@ def sync_pin(H, name, events, now, dry, spend, st):
     m_owner = re.search(r"현재 주인: (.+?)님", cur)
     m_count = re.search(r"(?:지금까지|총) (\d+)번", cur)
     count = int(m_count.group(1)) if m_count else 0
-    changed = bool(m_owner) and m_owner.group(1) != name and now < CUP_END
-    if changed:
-        count += 1                                     # 주인이 바뀜 = 한 번 뺏김
+    changed = (not m_owner or m_owner.group(1) != name) and now < CUP_END   # 주인 바뀜(첫 주인 포함) → 바로 고침
+    if m_owner and changed:
+        count += 1                                     # 남의 왕좌를 가져감 = 한 번 뺏김
     want = pin_text(name, count, events, now)
     if cur.strip() == want.strip():
         print("고정 댓글 그대로"); return

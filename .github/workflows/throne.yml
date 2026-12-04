@@ -24,7 +24,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           VIDEO_ID: ${{ secrets.VIDEO_ID }}
-          PIN_COMMENT_ID: Ugwmw9p7y1bxdS7UH8p4AaABAg   # 고정 댓글 (공개 정보라 비밀값 아님)
+          PIN_COMMENT_ID: UgweUnZ6wyg5HxnuANl4AaABAg   # 고정 댓글 (공개 정보라 비밀값 아님)
         run: python3 throne.py
       - name: 오늘 사용량 저장
         if: always()
