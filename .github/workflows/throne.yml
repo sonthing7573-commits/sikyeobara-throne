@@ -26,6 +26,14 @@ jobs:
           VIDEO_ID: ${{ secrets.VIDEO_ID }}
           PIN_COMMENT_ID: UgweUnZ6wyg5HxnuANl4AaABAg   # 고정 댓글 (공개 정보라 비밀값 아님)
         run: python3 throne.py
+      - name: 좋아요 금지 쇼츠 제목 바꾸기
+        if: always()
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          NOLIKE_VIDEO_ID: qlGFwv5c0fQ   # 좋아요 누르지 마세요 쇼츠 (공개 정보)
+        run: python3 nolike.py
       - name: 오늘 사용량 저장
         if: always()
         uses: actions/cache/save@v4
