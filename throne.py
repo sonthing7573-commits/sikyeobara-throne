@@ -25,7 +25,7 @@ FINAL_TITLE = "이 쇼츠의 영원한 주인은 {name}님입니다 👑 #shorts
 KST = ZoneInfo("Asia/Seoul")
 CUP_START = datetime.datetime(2026, 12, 5, 0, 0, tzinfo=KST).timestamp()
 CUP_END = datetime.datetime(2026, 12, 12, 0, 0, tzinfo=KST).timestamp()   # 12/11 24시
-PIN_EVERY = 3600            # 주인이 그대로면 고정 댓글 랭킹은 1시간에 한 번만 고침 (한도 아끼기)
+PIN_EVERY = 1800            # 주인이 그대로면 고정 댓글(재위 시간·랭킹)은 30분에 한 번만 고침 (한도 아끼기: 하루 약 2,400)
 
 # 걸러낼 말 (닉네임 안에 들어 있으면 건너뜀). 필요하면 늘린다.
 BAD = ["시발", "씨발", "ㅅㅂ", "병신", "ㅂㅅ", "좆", "존나", "개새", "새끼", "니애미", "느금", "엠창", "섹스", "야동",
@@ -88,7 +88,14 @@ def pin_text(name, count, events, now):
         lines = [f"🏆 1주 버티기 대회 끝! 우승: {rk[0][0]}님 ({hm(rk[0][1])})",
                  f"이 쇼츠의 영원한 주인이 되셨습니다 👑 (왕좌는 총 {count}번 뺏겼어요)", ""]
     else:
-        lines = [f"👑 현재 주인: {name}님 (지금까지 {count}번 뺏김)", ""]
+        reign = f" · {hm(now - events[-1][0])}째 재위 중" if events else ""
+        lines = [f"👑 현재 주인: {name}님{reign} (지금까지 {count}번 뺏김)"]
+        if events and now >= CUP_START:
+            ch = events[-1][2]
+            pos = next((i for i, r in enumerate(rk, 1) if r[2] == ch), None)
+            if pos:
+                lines.append(f"   └ 대회 누적 {hm(rk[pos - 1][1])} (현재 {pos}위)")
+        lines.append("")
     if now < CUP_START:
         lines += ["🏆 1주 버티기 대회: 12/5(토) 0시 ~ 12/11(금) 24시",
                   "왕좌를 가장 오래(누적) 지킨 1명에게 1만원 + 이 쇼츠의 영원한 주인 자리!"]
@@ -105,7 +112,7 @@ def pin_text(name, count, events, now):
         lines += ["우승자님은 7일 안에 채널 정보의 연락용 이메일로 연락 주세요. 자세한 규칙은 설명란에 있어요."]
     else:
         lines += ["댓글 달면 10분 안에 이 쇼츠 제목이 당신 이름으로 바뀝니다!",
-                  "(클로드가 만든 로봇이 진짜로 바꿔요 · 규칙은 설명란)"]
+                  "(클로드가 만든 로봇이 진짜로 바꿔요 · 시간은 30분마다 갱신 · 규칙은 설명란)"]
     return "\n".join(lines)
 
 
