@@ -1,0 +1,33 @@
+# 10분마다 마지막 댓글 단 사람 이름을 쇼츠 제목에 넣는다. (공개 저장소라 실행 시간 무료)
+# 필요한 저장소 비밀값: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, VIDEO_ID
+name: throne
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+concurrency: throne
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 오늘 사용량 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: throne-state-${{ github.run_id }}
+          restore-keys: throne-state-
+      - name: 제목 바꾸기
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          VIDEO_ID: ${{ secrets.VIDEO_ID }}
+        run: python3 throne.py
+      - name: 오늘 사용량 저장
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: throne-state-${{ github.run_id }}
