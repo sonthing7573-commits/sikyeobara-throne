@@ -231,7 +231,7 @@ def sync_pin(H, name, events, now, dry, spend, st):
     same_shape = "버티기" in cur and not changed and (now < CUP_END)
     crossed = (st.get("pin_at", 0) < CUP_START <= now) or (st.get("pin_at", 0) < CUP_END <= now)
     if same_shape and not crossed and now - st.get("pin_at", 0) < PIN_EVERY:
-        print("고정 댓글: 주인 그대로 → 랭킹은 1시간마다 갱신, 이번엔 쉼"); return
+        print("고정 댓글: 주인 그대로 → 30분마다만 갱신, 이번엔 쉼"); return
     if dry:
         print("[시험] 고정 댓글 →\n" + want); return
     body = json.dumps({"id": cid, "snippet": {"textOriginal": want}}).encode()
