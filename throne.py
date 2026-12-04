@@ -40,7 +40,7 @@ def clean(name):
     """보여줄 이름으로 다듬기. 못 쓰는 이름이면 None."""
     n = (name or "").strip().lstrip("@")
     n = re.sub(r"[<>\n\r\t]", "", n)              # 유튜브 제목에 못 쓰는 글자
-    base = re.sub(r"-[a-z0-9]{3,4}$", "", n)       # 유튜브 자동 아이디 꼬리 (예: 손민형-o5e → 손민형)
+    base = re.sub(r"-(?=[a-z]*[0-9])[a-z0-9]{3,4}$", "", n)       # 유튜브 자동 아이디 꼬리 (예: 손민형-o5e → 손민형)
     if base and base.lower() != "user":
         n = base
     low = n.lower().replace(" ", "")
