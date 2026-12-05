@@ -1,25 +1,25 @@
 {
  "novel": {
-  "id": "",
+  "id": "QujUvRUKWq0",
   "note": "구독자 10명마다 소설 한 줄"
  },
  "tower": {
-  "id": "",
+  "id": "BGG2NivHW6M",
   "note": "좋아요 1개마다 탑 한 층"
  },
  "poem": {
-  "id": "",
+  "id": "ODerEwTOorE",
   "note": "댓글 1개마다 시 한 줄"
  },
  "predict": {
-  "id": "",
+  "id": "g5-mb0Etsn8",
   "hash": "0c28ee26e36d234de8bf75a7de66cbf9f3023eda0ec33a223a1e4d6170f50f00",
   "reveal_kst": "2027-01-10T21:00:00",
   "note": "봉인 예언 30일 뒤 공개, 원문은 비밀값 OPS_PREDICTION"
  },
  "titles": {
-  "id": "",
-  "start_kst": "",
+  "id": "u_qEfqtVYaI",
+  "start_kst": "2026-12-12T12:30:00",
   "titles": [
    "이 제목은 매일 바뀝니다 (1/7)",
    "클로드가 쓴 제목 7개 중 조회수 1등은? #shorts",
