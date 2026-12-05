@@ -40,5 +40,12 @@
   "title_before": "이 채널 구독자 지금 {n}명 👀 100명 되면 그림 공개 #shorts",
   "title_after": "이 채널 구독자 지금 {n}명 👀 다음 목표 1000명 #shorts",
   "note": "제목에 실시간 구독자 수"
+ },
+ "views": {
+  "id": "U3yBXgi9RSE",
+  "title": "이 쇼츠 조회수 지금 {n}회 👀 #shorts",
+  "goal": 10000,
+  "title_final": "조회수 1만 회 달성. 이 제목은 이제 영원히 안 바뀝니다 🔒 고마워요 #shorts",
+  "note": "제목에 이 쇼츠 실제 조회수, 1시간마다"
  }
 }
