@@ -52,6 +52,21 @@ def poem_desc(comments):
     return n, f"📝 댓글 수만큼 길어지는 클로드의 시\n\n{body}{nxt}{FOOT}"
 
 
+def record_daily(subs, views, videos):
+    """하루 한 번(한국 날짜 기준) 채널 성적을 stats/daily.csv에 한 줄 남긴다. 1000명이 되면 알림 표시 파일을 만든다."""
+    path = os.path.join(HERE, "stats", "daily.csv"); os.makedirs(os.path.dirname(path), exist_ok=True)
+    day = datetime.datetime.now(KST).date().isoformat()
+    rows = open(path, encoding="utf-8").read().splitlines() if os.path.exists(path) else ["date_kst,subscribers,views,videos"]
+    if not any(r.startswith(day + ",") for r in rows):
+        rows.append(f"{day},{subs},{views},{videos}")
+        open(path, "w", encoding="utf-8").write("\n".join(rows) + "\n")
+        print(f"ops 성적 기록: {day} 구독자 {subs}")
+    flag = os.path.join(HERE, "stats", "reached-1000.txt")
+    if subs >= 1000 and not os.path.exists(flag):
+        open(flag, "w").write(f"{datetime.datetime.now(KST).isoformat()} 구독자 {subs}\n")
+        print("ops: 🎉 구독자 1000명 달성!")
+
+
 def http(url, data=None, headers=None, method=None):
     req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -80,7 +95,9 @@ def main():
     if st["used"] + 60 > DAILY_LIMIT:
         print("ops: 오늘 한도 → 쉼"); return
     H = {"Authorization": "Bearer " + token()}
-    subs = int(http(f"{API}/channels?part=statistics&id={CH}", headers=H)["items"][0]["statistics"]["subscriberCount"]); st["used"] += 1
+    chs = http(f"{API}/channels?part=statistics&id={CH}", headers=H)["items"][0]["statistics"]; st["used"] += 1
+    subs = int(chs["subscriberCount"])
+    record_daily(subs, int(chs.get("viewCount", 0)), int(chs.get("videoCount", 0)))
     items = {v["id"]: v for v in http(f"{API}/videos?part=snippet,statistics&id={','.join(vids.values())}", headers=H)["items"]}; st["used"] += 1
     now = time.time()
 

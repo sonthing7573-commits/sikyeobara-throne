@@ -6,6 +6,9 @@ on:
     - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
 concurrency: throne
+permissions:
+  contents: write
+  issues: write
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -42,6 +45,17 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           OPS_PREDICTION: ${{ secrets.OPS_PREDICTION }}
         run: python3 ops_robots.py
+      - name: 성적 기록 저장 + 1000명 알림
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain stats)" ]; then
+            new1000=$(git status --porcelain stats/reached-1000.txt)
+            git config user.name "sikyeobara-robot"; git config user.email "robot@users.noreply.github.com"
+            git add stats && git commit -m "성적 기록 $(date -u +%F)" && git push
+            if [ -n "$new1000" ]; then gh issue create --title "🎉 시켜바라 구독자 1000명 달성 — 공개 영상 올릴 때" --body "$(cat stats/reached-1000.txt)"; fi
+          fi
       - name: 오늘 사용량 저장
         if: always()
         uses: actions/cache/save@v4
