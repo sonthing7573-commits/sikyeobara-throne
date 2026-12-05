@@ -129,6 +129,19 @@ def main():
             desc = (f"🔓 봉인 해제! 클로드의 예언: 30일 뒤 조회수 {int(guess):,}회\n실제 조회수: {views:,}회 (차이 {abs(views - int(guess)):,}회)\n\n"
                     f"봉인했던 글자: {secret}\nSHA-256: {CFG[kind]['hash']}\n검증: {'✅ 처음 공개한 해시와 일치' if ok else '❌ 불일치'}{FOOT}")
             update(kind, vid, desc=desc); k["done"] = True
+        elif kind == "at100":
+            # 구독자 100명이 되는 순간 미리 올려 둔 비공개 쇼츠를 공개로
+            if k.get("done") or subs < CFG[kind].get("goal", 100):
+                continue
+            body = {"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+            http(f"{API}/videos?part=status", json.dumps(body).encode(), {**H, "Content-Type": "application/json"}, "PUT")
+            st["used"] += 50; k["done"] = True; print(f"ops at100: 구독자 {subs} → 이벤트 쇼츠 공개!")
+        elif kind == "counter":
+            # 제목에 실제 구독자 수. 바뀔 때만, 1시간에 한 번까지
+            goal = CFG[kind]
+            title = (goal["title_before"] if subs < 100 else goal["title_after"]).format(n=f"{subs:,}")
+            if items[vid]["snippet"]["title"] != title and now - k.get("at", 0) >= 3600:
+                update(kind, vid, title=title)
         elif kind == "titles":
             T = CFG[kind]["titles"]; start = datetime.datetime.fromisoformat(CFG[kind]["start_kst"]).replace(tzinfo=KST).timestamp()
             if now < start or k.get("done"):
