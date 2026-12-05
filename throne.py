@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 API = "https://www.googleapis.com/youtube/v3"
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state", "throne.json")
-DAILY_LIMIT = 7500          # 이 로봇이 하루에 쓸 최대치 (전체 10,000 중 픽셀 몫 남김). 주인 1번 바뀔 때 약 100 씀
+DAILY_LIMIT = 6300          # 이 로봇이 하루에 쓸 최대치 (전체 10,000 중 픽셀 몫 남김). 주인 1번 바뀔 때 약 100 씀
 COST = {"list": 1, "update": 50}
 MAX_NAME = 20
 EMPTY_TITLE = "이 쇼츠의 주인은 아직 없습니다 👑 1주 버티면 1만원 #shorts"
