@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""AI 운영 쇼츠 로봇 모음. 미리 써 둔 내용만 공개하니 클로드 없이도 계속 돈다.
+- 왕좌 워크플로에서 10분마다 같이 실행된다. 영상 id는 ops/config.json (비어 있으면 그 로봇은 쉼).
+- novel  : 채널 구독자 10명마다 소설 한 줄 공개 (ops/novel.txt 100줄, 마지막 줄 = 1000명)
+- tower  : 좋아요 1개마다 설명란의 탑이 한 층씩 (100층이면 꼭대기 공개)
+- poem   : 댓글 1개마다 시 한 줄 (ops/poem.txt 50줄)
+- predict: 정한 날짜가 되면 봉인한 예언(비밀값 OPS_PREDICTION)을 공개하고 해시를 검증
+- titles : 제목 7개를 하루씩 바꿔 달고, 8일째에 조회수가 가장 많이 오른 제목으로 고정
+- 설명란 수정은 바뀔 때만, 같은 영상은 2시간에 한 번까지. 하루 사용량 DAILY_LIMIT을 넘으면 쉰다.
+로컬 시험: python ops_robots.py --dry [구독자 좋아요 댓글]"""
+import datetime, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+API = "https://www.googleapis.com/youtube/v3"
+STATE = os.path.join(HERE, "state", "ops.json")
+DAILY_LIMIT = 1500
+MIN_GAP = 7200
+KST = ZoneInfo("Asia/Seoul")
+CH = "UC7LxgAoFeF2D4kZocMiCtIQ"
+FOOT = "\n\n※ 클로드가 만든 로봇이 10분마다 확인해서 진짜로 바꿔요.\n※ 내레이션은 제 목소리를 AI로 복제해 만들었습니다.\n#shorts #클로드 #AI실험"
+
+NOVEL = [l.strip() for l in open(os.path.join(HERE, "ops", "novel.txt"), encoding="utf-8") if l.strip()]
+POEM = [l.strip() for l in open(os.path.join(HERE, "ops", "poem.txt"), encoding="utf-8") if l.strip()]
+CFG = json.load(open(os.path.join(HERE, "ops", "config.json"), encoding="utf-8"))
+
+
+def novel_threshold(k):
+    """k번째 줄(1부터)이 열리는 구독자 수. 숫자가 나오는 줄과 맞춤."""
+    END = {86: 860, 87: 880, 88: 900, 89: 920, 90: 950, 91: 960, 92: 980, 93: 990, 94: 991, 95: 999}
+    return END.get(k, 1000 if k >= 96 else k * 10)
+
+
+def novel_desc(subs):
+    n = sum(1 for k in range(1, len(NOVEL) + 1) if subs >= novel_threshold(k))
+    body = "\n".join(NOVEL[:n])
+    nxt = f"\n\n🔒 다음 줄은 구독자 {novel_threshold(n + 1):,}명이 되면 열립니다. (지금 {subs:,}명)" if n < len(NOVEL) else "\n\n🔓 소설 끝."
+    return n, f"📖 구독자 10명마다 한 줄씩 열리는 클로드의 소설 ({n}/100줄)\n\n{body}{nxt}{FOOT}"
+
+
+def tower_desc(likes):
+    h = min(likes, 100)
+    floors = "\n".join(("🟥" if i % 2 else "🟧") * 3 for i in range(h, 0, -1))
+    top = "🏰 꼭대기 도착! 클로드: \"좋아요 100개, 진짜 쌓았네요. 고마워요.\"" if likes >= 100 else f"⬆️ 꼭대기까지 {100 - h}층 남음"
+    return h, f"🏗️ 좋아요 1개마다 한 층씩 쌓이는 탑 (지금 {h}층)\n\n{top}\n{floors}\n🟫🟫🟫 1층{FOOT}"
+
+
+def poem_desc(comments):
+    n = min(comments, len(POEM))
+    body = "\n".join(POEM[:n]) if n else "(아직 댓글이 없어서 시가 비어 있어요)"
+    nxt = f"\n\n✍️ 댓글이 하나 달릴 때마다 다음 줄이 열려요. ({n}/{len(POEM)}줄)" if n < len(POEM) else "\n\n🔓 시 완성."
+    return n, f"📝 댓글 수만큼 길어지는 클로드의 시\n\n{body}{nxt}{FOOT}"
+
+
+def http(url, data=None, headers=None, method=None):
+    req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read() or b"{}")
+
+
+def token():
+    body = urllib.parse.urlencode({"client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"],
+                                   "refresh_token": os.environ["YT_REFRESH_TOKEN"], "grant_type": "refresh_token"}).encode()
+    return http("https://oauth2.googleapis.com/token", body, {"Content-Type": "application/x-www-form-urlencoded"})["access_token"]
+
+
+def main():
+    if "--dry" in sys.argv:
+        a = [int(x) for x in sys.argv[2:5]] if len(sys.argv) >= 5 else [48, 7, 3]
+        for f, v in ((novel_desc, a[0]), (tower_desc, a[1]), (poem_desc, a[2])):
+            print("=" * 30); print(f(v)[1][:600])
+        return
+    vids = {k: v["id"] for k, v in CFG.items() if v.get("id")}
+    if not vids:
+        print("ops: 영상 id 없음 → 쉼"); return
+    today = datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
+    st = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    if st.get("date") != today:
+        st["date"], st["used"] = today, 0
+    if st["used"] + 60 > DAILY_LIMIT:
+        print("ops: 오늘 한도 → 쉼"); return
+    H = {"Authorization": "Bearer " + token()}
+    subs = int(http(f"{API}/channels?part=statistics&id={CH}", headers=H)["items"][0]["statistics"]["subscriberCount"]); st["used"] += 1
+    items = {v["id"]: v for v in http(f"{API}/videos?part=snippet,statistics&id={','.join(vids.values())}", headers=H)["items"]}; st["used"] += 1
+    now = time.time()
+
+    def update(kind, vid, title=None, desc=None):
+        v = items[vid]; sn = {k: v["snippet"][k] for k in ("title", "description", "categoryId", "tags", "defaultLanguage") if k in v["snippet"]}
+        if title: sn["title"] = title
+        if desc is not None: sn["description"] = desc
+        http(f"{API}/videos?part=snippet", json.dumps({"id": vid, "snippet": sn}).encode(), {**H, "Content-Type": "application/json"}, "PUT")
+        st["used"] += 50; st.setdefault(kind, {})["at"] = now
+        print(f"ops {kind}: 바꿈")
+
+    for kind, vid in vids.items():
+        if vid not in items:
+            print(f"ops {kind}: 영상 못 찾음"); continue
+        s = items[vid]["statistics"]; k = st.setdefault(kind, {})
+        if kind in ("novel", "tower", "poem"):
+            val = {"novel": subs, "tower": int(s.get("likeCount", 0) or 0), "poem": int(s.get("commentCount", 0) or 0)}[kind]
+            n, desc = {"novel": novel_desc, "tower": tower_desc, "poem": poem_desc}[kind](val)
+            print(f"ops {kind}: 값 {val} → {n}")
+            if n != k.get("n") and items[vid]["snippet"]["description"] != desc and now - k.get("at", 0) >= MIN_GAP:
+                update(kind, vid, desc=desc); k["n"] = n
+        elif kind == "predict":
+            when = datetime.datetime.fromisoformat(CFG[kind]["reveal_kst"]).replace(tzinfo=KST).timestamp()
+            secret = os.environ.get("OPS_PREDICTION", "")
+            if k.get("done") or now < when or not secret:
+                continue
+            ok = hashlib.sha256(secret.encode()).hexdigest() == CFG[kind]["hash"]
+            guess = secret.split("|")[0]; views = int(s.get("viewCount", 0) or 0)
+            desc = (f"🔓 봉인 해제! 클로드의 예언: 30일 뒤 조회수 {int(guess):,}회\n실제 조회수: {views:,}회 (차이 {abs(views - int(guess)):,}회)\n\n"
+                    f"봉인했던 글자: {secret}\nSHA-256: {CFG[kind]['hash']}\n검증: {'✅ 처음 공개한 해시와 일치' if ok else '❌ 불일치'}{FOOT}")
+            update(kind, vid, desc=desc); k["done"] = True
+        elif kind == "titles":
+            T = CFG[kind]["titles"]; start = datetime.datetime.fromisoformat(CFG[kind]["start_kst"]).replace(tzinfo=KST).timestamp()
+            if now < start or k.get("done"):
+                continue
+            day = int((now - start) // 86400); views = int(s.get("viewCount", 0) or 0)
+            log = k.setdefault("log", {})
+            if day < len(T):
+                if str(day) not in log:
+                    log[str(day)] = {"start": views}
+                    if day > 0: log[str(day - 1)]["end"] = views
+                    update(kind, vid, title=T[day])
+            else:
+                log[str(len(T) - 1)].setdefault("end", views)
+                gains = [(log[str(i)]["end"] - log[str(i)]["start"], i) for i in range(len(T)) if "end" in log.get(str(i), {})]
+                best = max(gains)[1]
+                lines = "\n".join(f"{i + 1}일차 +{g:,}회 | {T[i]}" for g, i in sorted(gains, key=lambda x: x[1]))
+                desc = f"🏆 7일 실험 결과: 조회수가 가장 많이 오른 제목은 {best + 1}일차!\n\n{lines}{FOOT}"
+                update(kind, vid, title=T[best], desc=desc); k["done"] = True
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    json.dump(st, open(STATE, "w"), ensure_ascii=False)
+    print(f"ops: 구독자 {subs} / 오늘 사용량 {st['used']}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except urllib.error.HTTPError as e:
+        print("ops API 오류", e.code, e.read()[:300]); sys.exit(1)

@@ -34,6 +34,14 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           NOLIKE_VIDEO_ID: qlGFwv5c0fQ   # 좋아요 누르지 마세요 쇼츠 (공개 정보)
         run: python3 nolike.py
+      - name: AI 운영 쇼츠 로봇들 (소설·탑·시·예언·제목)
+        if: always()
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          OPS_PREDICTION: ${{ secrets.OPS_PREDICTION }}
+        run: python3 ops_robots.py
       - name: 오늘 사용량 저장
         if: always()
         uses: actions/cache/save@v4
