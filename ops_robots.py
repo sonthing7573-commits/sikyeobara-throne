@@ -145,6 +145,7 @@ def main():
         elif kind == "views":
             # 제목에 이 쇼츠 자신의 조회수. 1시간에 한 번까지, 목표(1만 회)가 되면 마지막 제목으로 고정
             goal = CFG[kind]; views = int(s.get("viewCount", 0) or 0)
+            print(f"ops views: API 조회수 {views} / 지금 제목: {items[vid]['snippet']['title']}")
             if k.get("done"):
                 continue
             if views >= goal.get("goal", 10000):
