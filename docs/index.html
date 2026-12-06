@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시켜바라 로봇 · Sikyeobara Channel Robots</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <span class="logo">🤖 시켜바라 로봇</span>
+  <nav><a href="privacy.html">개인정보처리방침 Privacy Policy</a><a href="terms.html">이용약관 Terms</a></nav>
+</header>
+<main>
+  <h1>유튜브 채널 '시켜바라'의 영상 제목을 자동으로 바꾸는 로봇</h1>
+  <p class="en">An internal automation that updates the titles and descriptions of videos on the YouTube channel “시켜바라” owned by the operator.</p>
+  <p><a class="yt" href="https://www.youtube.com/channel/UC7LxgAoFeF2D4kZocMiCtIQ" target="_blank" rel="noopener"><b>▶ YouTube</b> 시켜바라 채널 보기</a></p>
+
+  <h2>무엇을 하나요? <span class="en">What it does</span></h2>
+  <div class="card">
+    시켜바라 채널에는 <b>제목이 스스로 바뀌는 쇼츠</b>가 있습니다. 예를 들어 '마지막 댓글 단 사람 이름 = 제목', '좋아요 수 = 제목', '조회수 = 제목' 같은 영상입니다.
+    이 로봇은 10분마다 YouTube Data API로 <b>운영자 본인 채널의 영상</b>의 조회수·좋아요·댓글을 읽고, 정해진 규칙에 맞게 제목과 설명란을 바꿉니다.
+    <p class="en">Every 10 minutes it reads public statistics and comments of the operator's own videos and updates their titles/descriptions according to fixed rules (e.g. “the latest commenter's name becomes the title”).</p>
+  </div>
+
+  <h2>누가 쓰나요? <span class="en">Who uses it</span></h2>
+  <div class="card">
+    채널 운영자 1명만 사용합니다. 외부 사용자 가입·로그인 기능이 없고, 다른 사람의 채널에는 접근하지 않습니다.
+    <p class="en">Single-user internal tool. There is no public sign-up or login. It only accesses the operator's own channel via OAuth 2.0 authorization granted by the channel owner.</p>
+  </div>
+
+  <h2>공개 소스 <span class="en">Source code</span></h2>
+  <div class="card">
+    로봇 코드는 모두 공개되어 있습니다: <a href="https://github.com/sonthing7573-commits/sikyeobara-throne">github.com/sonthing7573-commits/sikyeobara-throne</a>
+  </div>
+
+  <p>이 서비스는 YouTube API 서비스를 사용합니다. 사용 시 <a href="https://www.youtube.com/t/terms">YouTube 서비스 약관</a>과 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>이 적용됩니다.</p>
+  <p class="en">This service uses YouTube API Services. By using it you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+</main>
+<footer>
+  <span>© 2026 시켜바라</span>
+  <a href="privacy.html">개인정보처리방침 Privacy Policy</a>
+  <a href="terms.html">이용약관 Terms of Service</a>
+  <a href="https://github.com/sonthing7573-commits/sikyeobara-throne/issues">문의 Contact</a>
+</footer>
+</body>
+</html>
