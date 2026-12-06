@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 API = "https://www.googleapis.com/youtube/v3"
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state", "nolike.json")
-DAILY_LIMIT = 1500
+DAILY_LIMIT = 1200
 COST = {"list": 1, "update": 50}
 SAME_STAGE_EVERY = 1800
 
@@ -91,4 +91,6 @@ if __name__ == "__main__":
     try:
         main()
     except urllib.error.HTTPError as e:
-        print("API 오류", e.code, e.read()[:300]); sys.exit(1)
+        msg = e.read()[:300]; print("API 오류", e.code, msg)
+        # 하루 사용량(10,000) 초과는 고장이 아님: 오후 5시(한국)에 초기화되니 조용히 쉰다
+        sys.exit(0 if e.code == 403 and b"quota" in msg else 1)
