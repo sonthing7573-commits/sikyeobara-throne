@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://www.googleapis.com/youtube/v3"
 STATE = os.path.join(HERE, "state", "ops.json")
-DAILY_LIMIT = 2400
+DAILY_LIMIT = 4400
 MIN_GAP = 7200
 KST = ZoneInfo("Asia/Seoul")
 CH = "UC7LxgAoFeF2D4kZocMiCtIQ"
@@ -143,7 +143,7 @@ def main():
             if items[vid]["snippet"]["title"] != title and now - k.get("at", 0) >= 3600:
                 update(kind, vid, title=title)
         elif kind == "views":
-            # 제목에 이 쇼츠 자신의 조회수. 1시간에 한 번까지, 목표(1만 회)가 되면 마지막 제목으로 고정
+            # 제목에 이 쇼츠 자신의 조회수. 30분에 한 번까지, 목표(1만 회)가 되면 마지막 제목으로 고정
             goal = CFG[kind]; views = int(s.get("viewCount", 0) or 0)
             print(f"ops views: API 조회수 {views} / 지금 제목: {items[vid]['snippet']['title']}")
             if k.get("done"):
@@ -151,7 +151,7 @@ def main():
             if views >= goal.get("goal", 10000):
                 update(kind, vid, title=goal["title_final"]); k["done"] = True; continue
             title = goal["title"].format(n=f"{views:,}")
-            if items[vid]["snippet"]["title"] != title and now - k.get("at", 0) >= 3600:
+            if items[vid]["snippet"]["title"] != title and now - k.get("at", 0) >= 1800:   # 30분에 한 번까지 (하루 최대 2,400)
                 update(kind, vid, title=title)
         elif kind == "titles":
             T = CFG[kind]["titles"]; start = datetime.datetime.fromisoformat(CFG[kind]["start_kst"]).replace(tzinfo=KST).timestamp()
