@@ -8,11 +8,12 @@ on:
 concurrency: throne
 permissions:
   contents: write
+  actions: write
   issues: write
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: 오늘 사용량 불러오기
@@ -62,3 +63,12 @@ jobs:
         with:
           path: state
           key: throne-state-${{ github.run_id }}
+      # 맥 없이 10분마다: 9분 쉬었다가 다음 실행을 스스로 예약한다 (공개 저장소라 실행 시간 무료).
+      # 사슬이 끊겨도 위 cron과 맥(1시간마다)이 다시 이어 준다.
+      - name: 다음 실행 예약
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 540
+          gh workflow run throne.yml -R ${{ github.repository }}
