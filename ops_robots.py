@@ -6,6 +6,7 @@
 - poem   : 댓글 1개마다 시 한 줄 (ops/poem.txt 50줄)
 - predict: 정한 날짜가 되면 봉인한 예언(비밀값 OPS_PREDICTION)을 공개하고 해시를 검증
 - milestones: 구독자 80·90·150·200·300·500명이 되는 순간 미리 만든 쇼츠를 공개
+- counters: 예측 타임캡슐 쇼츠 제목에 실제 구독자 수 (공개 후 7일)
 - remain : 제목에 100명까지 남은 인원
 - titles : 제목 7개를 하루씩 바꿔 달고, 8일째에 조회수가 가장 많이 오른 제목으로 고정
 - 설명란 수정은 바뀔 때만, 같은 영상은 2시간에 한 번까지. 하루 사용량 DAILY_LIMIT을 넘으면 쉰다.
@@ -88,9 +89,11 @@ def main():
             print("=" * 30); print(f(v)[1][:600])
         return
     vids = {k: v["id"] for k, v in CFG.items() if v.get("id")}
-    extra = [m["id"] for m in CFG.get("milestones", {}).get("list", []) if m.get("id")]
-    if extra:
-        vids["milestones"] = extra[0]
+    extra = [m["id"] for g in ("milestones", "counters") for m in CFG.get(g, {}).get("list", []) if m.get("id")]
+    for g in ("milestones", "counters"):
+        L = [m["id"] for m in CFG.get(g, {}).get("list", []) if m.get("id")]
+        if L:
+            vids[g] = L[0]
     if not vids:
         print("ops: 영상 id 없음 → 쉼"); return
     today = datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
@@ -150,6 +153,16 @@ def main():
                 body = {"id": m["id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
                 http(f"{API}/videos?part=status", json.dumps(body).encode(), {**H, "Content-Type": "application/json"}, "PUT")
                 st["used"] += 50; k[key] = True; print(f"ops milestones: 구독자 {subs} → {m['goal']}명 쇼츠 공개!")
+        elif kind == "counters":
+            # 예측 타임캡슐: 공개된 뒤 7일 동안 제목에 실제 구독자 수. 바뀔 때만, 영상마다 3시간에 한 번까지
+            for c in CFG[kind]["list"]:
+                t0 = datetime.datetime.fromisoformat(c["publish_kst"]).replace(tzinfo=KST).timestamp()
+                cv = c["id"]; ck = k.setdefault(cv, {})
+                if cv not in items or not (t0 <= now < t0 + 7 * 86400) or now - ck.get("at", 0) < 10800:
+                    continue
+                title = c["title"].format(n=f"{subs:,}")
+                if items[cv]["snippet"]["title"] != title:
+                    update(kind, cv, title=title); ck["at"] = now
         elif kind == "remain":
             # 제목에 '100명까지 남은 인원'. 바뀔 때만, 1시간에 한 번까지
             goal = CFG[kind]
