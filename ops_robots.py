@@ -89,8 +89,8 @@ def main():
             print("=" * 30); print(f(v)[1][:600])
         return
     vids = {k: v["id"] for k, v in CFG.items() if v.get("id")}
-    extra = [m["id"] for g in ("milestones", "counters") for m in CFG.get(g, {}).get("list", []) if m.get("id")]
-    for g in ("milestones", "counters"):
+    extra = [m["id"] for g in ("milestones", "counters", "tree") for m in CFG.get(g, {}).get("list", []) if m.get("id")]
+    for g in ("milestones", "counters", "tree"):
         L = [m["id"] for m in CFG.get(g, {}).get("list", []) if m.get("id")]
         if L:
             vids[g] = L[0]
@@ -163,6 +163,34 @@ def main():
                 title = c["title"].format(n=f"{subs:,}")
                 if items[cv]["snippet"]["title"] != title:
                     update(kind, cv, title=title); ck["at"] = now
+        elif kind == "tree":
+            # 살아있는 트리: 썸네일 전구 = 구독자 수, 장식 = 그 영상에 댓글 단 사람 닉네임. 바뀔 때만, 영상마다 3시간에 한 번까지
+            cfg = CFG[kind]; end = datetime.datetime.fromisoformat(cfg["end_kst"]).replace(tzinfo=KST).timestamp()
+            for c in cfg["list"]:
+                t0 = datetime.datetime.fromisoformat(c["start_kst"]).replace(tzinfo=KST).timestamp()
+                cv = c["id"]; ck = k.setdefault(cv, {})
+                if cv not in items or now < t0 or ck.get("done") or st["used"] + 160 > DAILY_LIMIT - 300:
+                    continue
+                final = now >= end
+                if not final and now - ck.get("at", 0) < 10800:
+                    continue
+                try:
+                    import tree
+                    ct = http(f"{API}/commentThreads?part=snippet&videoId={cv}&order=time&maxResults=30", headers=H); st["used"] += 1
+                    names = list(dict.fromkeys(x["snippet"]["topLevelComment"]["snippet"]["authorDisplayName"] for x in ct.get("items", [])))
+                    sig = f"{subs}|{'|'.join(names[:8])}"
+                    if sig != ck.get("sig") or final:
+                        url = f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={cv}&uploadType=media"
+                        http(url, tree.png(subs, names, c.get("headline")), {**H, "Content-Type": "image/png"}, "POST")
+                        st["used"] += 50; ck["sig"] = sig; print(f"ops tree {cv}: 썸네일 전구 {subs}개, 장식 {min(8, len(names))}개")
+                    title = (c["title_after"] if final else c["title"]).format(n=f"{subs:,}", c=min(8, len(names)))
+                    if items[cv]["snippet"]["title"] != title:
+                        update(kind, cv, title=title)
+                    ck["at"] = now
+                    if final:
+                        ck["done"] = True
+                except Exception as e:
+                    print(f"ops tree {cv}: 실패 {str(e)[:200]}"); ck["at"] = now
         elif kind == "remain":
             # 제목에 '100명까지 남은 인원'. 바뀔 때만, 1시간에 한 번까지
             goal = CFG[kind]
@@ -184,7 +212,7 @@ def main():
             if views >= goal.get("goal", 10000):
                 update(kind, vid, title=goal["title_final"]); k["done"] = True; continue
             title = goal["title"].format(n=f"{views:,}")
-            if items[vid]["snippet"]["title"] != title and now - k.get("at", 0) >= 1800:   # 30분에 한 번까지 (하루 최대 2,400)
+            if items[vid]["snippet"]["title"] != title and now - k.get("at", 0) >= 3600:   # 1시간에 한 번까지 (하루 최대 1,200)
                 update(kind, vid, title=title)
         elif kind == "titles":
             T = CFG[kind]["titles"]; start = datetime.datetime.fromisoformat(CFG[kind]["start_kst"]).replace(tzinfo=KST).timestamp()

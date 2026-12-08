@@ -45,7 +45,9 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           OPS_PREDICTION: ${{ secrets.OPS_PREDICTION }}
-        run: python3 ops_robots.py
+        run: |
+          python3 -m pip install -q --user --break-system-packages pillow > /dev/null 2>&1 || python3 -m pip install -q --user pillow > /dev/null 2>&1 || true
+          python3 ops_robots.py
       - name: 성적 기록 저장 + 1000명 알림
         if: always()
         env:

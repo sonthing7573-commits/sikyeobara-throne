@@ -108,5 +108,29 @@
    }
   ],
   "note": "예측 타임캡슐: 공개 후 7일 동안 제목에 실제 구독자 수"
+ },
+ "tree": {
+  "end_kst": "2026-12-26T00:00:00",
+  "note": "살아있는 트리: 썸네일 전구=구독자, 장식=댓글 닉네임 (tree.py)",
+  "list": [
+   {
+    "id": "bENqmOH7iDk",
+    "start_kst": "2026-12-17T21:00:00",
+    "title": "구독자 1명 = 전구 1개 🎄 지금 {n}개 켜짐 #shorts",
+    "title_after": "크리스마스 트리 완성 🎄 전구 {n}개가 켜졌어요 #shorts"
+   },
+   {
+    "id": "pOcL8U2amEE",
+    "start_kst": "2026-12-21T21:00:00",
+    "title": "댓글 쓰면 닉네임이 이 썸네일 트리에 걸려요 🎄 지금 장식 {c}개 #shorts",
+    "title_after": "크리스마스 트리 완성 🎄 장식 {c}개, 전구 {n}개 #shorts"
+   },
+   {
+    "id": "GRcxp4owtYk",
+    "start_kst": "2026-12-24T18:00:00",
+    "title": "크리스마스 이브, 트리 전구 지금 {n}개 🎄 #shorts",
+    "title_after": "메리 크리스마스 🎄 트리 전구 최종 {n}개 #shorts"
+   }
+  ]
  }
 }
