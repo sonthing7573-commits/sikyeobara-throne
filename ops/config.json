@@ -47,5 +47,41 @@
   "goal": 10000,
   "title_final": "조회수 1만 회 달성. 이 제목은 이제 영원히 안 바뀝니다 🔒 고마워요 #shorts",
   "note": "제목에 이 쇼츠 실제 조회수, 1시간마다"
+ },
+ "remain": {
+  "id": "YxEabT3ibgw",
+  "goal": 100,
+  "title_before": "구독자 100명 되는 순간, 로봇이 이 영상을 공개합니다 ⏳ {n}명 남음 #shorts",
+  "title_after": "구독자 100명 달성! 로봇이 그림 영상을 공개했어요 🎉 #shorts",
+  "note": "제목에 100명까지 남은 인원"
+ },
+ "milestones": {
+  "list": [
+   {
+    "goal": 80,
+    "id": "RDrtL3mKARY"
+   },
+   {
+    "goal": 90,
+    "id": "QyS47vHkqdo"
+   },
+   {
+    "goal": 150,
+    "id": "1M8pFhisN_Q"
+   },
+   {
+    "goal": 200,
+    "id": "eIUcTGZS5k8"
+   },
+   {
+    "goal": 300,
+    "id": "OPwthzdO9eQ"
+   },
+   {
+    "goal": 500,
+    "id": "huaKwqroSCk"
+   }
+  ],
+  "note": "구독자 N명이 되는 순간 비공개 쇼츠 공개"
  }
 }

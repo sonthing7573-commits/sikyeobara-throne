@@ -5,6 +5,8 @@
 - tower  : 좋아요 1개마다 설명란의 탑이 한 층씩 (100층이면 꼭대기 공개)
 - poem   : 댓글 1개마다 시 한 줄 (ops/poem.txt 50줄)
 - predict: 정한 날짜가 되면 봉인한 예언(비밀값 OPS_PREDICTION)을 공개하고 해시를 검증
+- milestones: 구독자 80·90·150·200·300·500명이 되는 순간 미리 만든 쇼츠를 공개
+- remain : 제목에 100명까지 남은 인원
 - titles : 제목 7개를 하루씩 바꿔 달고, 8일째에 조회수가 가장 많이 오른 제목으로 고정
 - 설명란 수정은 바뀔 때만, 같은 영상은 2시간에 한 번까지. 하루 사용량 DAILY_LIMIT을 넘으면 쉰다.
 로컬 시험: python ops_robots.py --dry [구독자 좋아요 댓글]"""
@@ -86,6 +88,9 @@ def main():
             print("=" * 30); print(f(v)[1][:600])
         return
     vids = {k: v["id"] for k, v in CFG.items() if v.get("id")}
+    extra = [m["id"] for m in CFG.get("milestones", {}).get("list", []) if m.get("id")]
+    if extra:
+        vids["milestones"] = extra[0]
     if not vids:
         print("ops: 영상 id 없음 → 쉼"); return
     today = datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
@@ -98,7 +103,7 @@ def main():
     chs = http(f"{API}/channels?part=statistics&id={CH}", headers=H)["items"][0]["statistics"]; st["used"] += 1
     subs = int(chs["subscriberCount"])
     record_daily(subs, int(chs.get("viewCount", 0)), int(chs.get("videoCount", 0)))
-    items = {v["id"]: v for v in http(f"{API}/videos?part=snippet,statistics&id={','.join(vids.values())}", headers=H)["items"]}; st["used"] += 1
+    items = {v["id"]: v for v in http(f"{API}/videos?part=snippet,statistics&id={','.join(dict.fromkeys(list(vids.values()) + extra))}", headers=H)["items"]}; st["used"] += 1
     now = time.time()
 
     def update(kind, vid, title=None, desc=None):
@@ -136,6 +141,21 @@ def main():
             body = {"id": vid, "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
             http(f"{API}/videos?part=status", json.dumps(body).encode(), {**H, "Content-Type": "application/json"}, "PUT")
             st["used"] += 50; k["done"] = True; print(f"ops at100: 구독자 {subs} → 이벤트 쇼츠 공개!")
+        elif kind == "milestones":
+            # 구독자 N명이 되는 순간, 미리 올려 둔 비공개 쇼츠를 공개로 (클로드 없이도 계속)
+            for m in CFG[kind]["list"]:
+                key = str(m["goal"])
+                if k.get(key) or subs < m["goal"] or m["id"] not in items:
+                    continue
+                body = {"id": m["id"], "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+                http(f"{API}/videos?part=status", json.dumps(body).encode(), {**H, "Content-Type": "application/json"}, "PUT")
+                st["used"] += 50; k[key] = True; print(f"ops milestones: 구독자 {subs} → {m['goal']}명 쇼츠 공개!")
+        elif kind == "remain":
+            # 제목에 '100명까지 남은 인원'. 바뀔 때만, 1시간에 한 번까지
+            goal = CFG[kind]
+            title = goal["title_before"].format(n=f"{goal['goal'] - subs:,}") if subs < goal["goal"] else goal["title_after"]
+            if items[vid]["snippet"]["title"] != title and now - k.get("at", 0) >= 3600:
+                update(kind, vid, title=title)
         elif kind == "counter":
             # 제목에 실제 구독자 수. 바뀔 때만, 1시간에 한 번까지
             goal = CFG[kind]
