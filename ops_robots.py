@@ -89,8 +89,8 @@ def main():
             print("=" * 30); print(f(v)[1][:600])
         return
     vids = {k: v["id"] for k, v in CFG.items() if v.get("id")}
-    extra = [m["id"] for g in ("milestones", "counters", "tree") for m in CFG.get(g, {}).get("list", []) if m.get("id")]
-    for g in ("milestones", "counters", "tree"):
+    extra = [m["id"] for g in ("milestones", "counters", "tree", "desk") for m in CFG.get(g, {}).get("list", []) if m.get("id")]
+    for g in ("milestones", "counters", "tree", "desk"):
         L = [m["id"] for m in CFG.get(g, {}).get("list", []) if m.get("id")]
         if L:
             vids[g] = L[0]
@@ -191,6 +191,21 @@ def main():
                         ck["done"] = True
                 except Exception as e:
                     print(f"ops tree {cv}: 실패 {str(e)[:200]}"); ck["at"] = now
+        elif kind == "desk":
+            # 클로드 책상: 구독자 5명마다 썸네일에 도구 하나. 바뀔 때만, 영상마다 3시간에 한 번까지
+            for c in CFG[kind]["list"]:
+                t0 = datetime.datetime.fromisoformat(c["start_kst"]).replace(tzinfo=KST).timestamp()
+                cv = c["id"]; ck = k.setdefault(cv, {})
+                if cv not in items or now < t0 or now - ck.get("at", 0) < 10800 or subs == ck.get("subs") or st["used"] + 110 > DAILY_LIMIT - 300:
+                    continue
+                try:
+                    import desk
+                    url = f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={cv}&uploadType=media"
+                    http(url, desk.png(subs), {**H, "Content-Type": "image/png"}, "POST")
+                    st["used"] += 50; ck["subs"] = subs; print(f"ops desk {cv}: 구독자 {subs}명, 도구 {desk.count(subs)}개")
+                except Exception as e:
+                    print(f"ops desk {cv}: 실패 {str(e)[:200]}")
+                ck["at"] = now
         elif kind == "remain":
             # 제목에 '100명까지 남은 인원'. 바뀔 때만, 1시간에 한 번까지
             goal = CFG[kind]
