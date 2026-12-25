@@ -85,22 +85,22 @@ def scene(n, w=640, highlight=None):
     return im
 
 
-def render(subs):
-    """쇼츠 썸네일(세로 1080x1920). 위 글자, 가운데 책상, 아래 구독자 수"""
+def render(subs, topic=None):
+    """쇼츠 썸네일(세로 1080x1920). 위 글자, 가운데 책상, 아래 구독자 수. topic 이 있으면 그 편의 주제를 위에 적는다"""
     n = count(subs); img = Image.new("RGB", (1080, 1920), INK); d = ImageDraw.Draw(img)
-    d.rectangle([0, 548, 1080, 560], fill=YEL); img.paste(scene(n, 1080, n - 1), (0, 560)); d.rectangle([0, 1572, 1080, 1584], fill=YEL)
+    d.rectangle([0, 548, 1080, 560], fill=YEL); img.paste(scene(n, 1080, TOOLS.index(topic) if topic in TOOLS[:n] else n - 1), (0, 560)); d.rectangle([0, 1572, 1080, 1584], fill=YEL)
     def t(y, s, size, fill):
         while size > 30 and d.textlength(s, font=font(size)) > 980: size -= 4
         d.text((540, y), s, font=font(size), fill=fill, anchor="mm")
-    t(170, "클로드 사용법", 100, YEL); t(300, "새로 생긴 도구", 60, "white"); t(430, TOOLS[n - 1], 150, "white")
+    t(170, "클로드 사용법", 100, YEL); t(300, "오늘의 도구" if topic else "새로 생긴 도구", 60, "white"); t(430, topic or TOOLS[n - 1], 150, "white")
     t(1665, f"구독자 {subs:,}명", 90, "white"); nx = next_at(subs)
     t(1785, f"{nx}명이면 {TOOLS[n]}" if nx else "책상이 다 찼어요", 80, YEL); t(1870, "로봇이 다시 그려요", 38, "#AAAAAA")
     return img
 
 
-def png(subs):
-    buf = io.BytesIO(); render(subs).save(buf, "PNG"); return buf.getvalue()
+def png(subs, topic=None):
+    buf = io.BytesIO(); render(subs, topic).save(buf, "PNG"); return buf.getvalue()
 
 
 if __name__ == "__main__":
-    render(int(sys.argv[1]) if len(sys.argv) > 1 else 111).save(sys.argv[2] if len(sys.argv) > 2 else "out-desk.png")
+    render(int(sys.argv[1]) if len(sys.argv) > 1 else 111, sys.argv[3] if len(sys.argv) > 3 else None).save(sys.argv[2] if len(sys.argv) > 2 else "out-desk.png")

@@ -195,14 +195,14 @@ def main():
             # 클로드 책상: 구독자 5명마다 썸네일에 도구 하나. 바뀔 때만, 영상마다 3시간에 한 번까지
             for c in CFG[kind]["list"]:
                 t0 = datetime.datetime.fromisoformat(c["start_kst"]).replace(tzinfo=KST).timestamp()
-                cv = c["id"]; ck = k.setdefault(cv, {})
-                if cv not in items or now < t0 or now - ck.get("at", 0) < 10800 or subs == ck.get("subs") or st["used"] + 110 > DAILY_LIMIT - 300:
+                cv = c["id"]; ck = k.setdefault(cv, {}); sig = f"{subs}|{c.get('topic', '')}"
+                if cv not in items or now < t0 or now - ck.get("at", 0) < 10800 or sig == ck.get("sig") or st["used"] + 110 > DAILY_LIMIT - 300:
                     continue
                 try:
                     import desk
                     url = f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={cv}&uploadType=media"
-                    http(url, desk.png(subs), {**H, "Content-Type": "image/png"}, "POST")
-                    st["used"] += 50; ck["subs"] = subs; print(f"ops desk {cv}: 구독자 {subs}명, 도구 {desk.count(subs)}개")
+                    http(url, desk.png(subs, c.get("topic")), {**H, "Content-Type": "image/png"}, "POST")
+                    st["used"] += 50; ck["sig"] = sig; print(f"ops desk {cv}: 구독자 {subs}명, 도구 {desk.count(subs)}개")
                 except Exception as e:
                     print(f"ops desk {cv}: 실패 {str(e)[:200]}")
                 ck["at"] = now
